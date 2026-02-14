@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>For Lei</title>
+    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Cinzel:wght@700&family=Satisfy&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --envelope-color: #d4c391; /* Vintage envelope color */
+            --envelope-shadow: #bba976;
+            --paper-color: #fdf6e3;    /* Parchment paper color */
+            --seal-color: #8d021f;     /* Deep Red Wax */
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background: #2c2c2c; /* Dark background to make the letter pop */
+            background-image: radial-gradient(circle at center, #3a3a3a 0%, #1a1a1a 100%);
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            font-family: 'Satisfy', cursive;
+        }
+
+        /* The Container */
+        .wrapper {
+            position: relative;
+            width: 320px;
+            height: 220px;
+            cursor: pointer;
+            transition: transform 0.3s;
+        }
+        
+        /* Hover effect before opening */
+        .wrapper:hover {
+            transform: scale(1.02);
+        }
+
+        /* THE ENVELOPE STRUCTURE */
+        .envelope {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            background: var(--envelope-color);
+            border-radius: 5px;
+            box-shadow: 0 15px 25px rgba(0,0,0,0.5);
+        }
+
+        /* The Flaps (Triangles) */
+        .flap {
+            position: absolute;
+            width: 0;
+            height: 0;
+            border-style: solid;
+        }
+
+        /* Top Flap (The one that opens) */
+        .flap.top {
+            top: 0;
+            left: 0;
+            border-width: 110px 160px 0 160px;
+            border-color: var(--envelope-shadow) transparent transparent transparent;
+            z-index: 100;
+            transform-origin: top;
+            transition: transform 0.6s ease-in-out, z-index 0.2s 0.3s;
+        }
+
+        /* Bottom Flap */
+        .flap.bottom {
+            bottom: 0;
+            left: 0;
+            border-width: 0 160px 120px 160px;
+            border-color: transparent transparent var(--envelope-color) transparent;
+            z-index: 50;
+        }
+
+        /* Side Flaps */
+        .flap.left {
+            top: 0;
+            left: 0;
+            border-width: 110px 0 110px 160px;
+            border-color: transparent transparent transparent var(--envelope-shadow);
+            z-index: 40;
+        }
+        .flap.right {
+            top: 0;
+            right: 0;
+            border-width: 110px 160px 110px 0;
+            border-color: transparent var(--envelope-shadow) transparent transparent;
+            z-index: 40;
+        }
+
+        /* THE LETTER (Hidden inside initially) */
+        .letter {
+            position: absolute;
+            top: 10px;
+            left: 15px;
+            width: 290px;
+            height: 200px;
+            background: var(--paper-color);
+            background-image: 
+                linear-gradient(rgba(0,0,0,0.03) 1px, transparent 1px);
+            background-size: 100% 1.5rem; /* Lined paper effect */
+            padding: 20px;
+            z-index: 30; /* Behind flaps initially */
+            transition: all 0.8s ease-in-out;
+            overflow: hidden;
+            border-radius: 5px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+        }
+
+        /* Text inside the letter (Initially small/hidden) */
+        .letter-content {
+            opacity: 0;
+            transition: opacity 0.5s 0.5s;
+            font-size: 0.8rem;
+            color: #4a3b2a;
+        }
+
+        /* THE WAX SEAL */
+        .seal {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -60%); /* Center on the flap tip */
+            width: 50px;
+            height: 50px;
+            background: var(--seal-color);
+            border-radius: 50%;
+            z-index: 101; /* On top of everything */
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            border: 4px solid rgba(0,0,0,0.1);
+            box-shadow: 0 4px 6px rgba(0,0,0,0.3);
+            cursor: pointer;
+            transition: opacity 0.4s;
+        }
+
+        .seal span {
+            font-family: 'Cinzel', serif;
+            font-size: 1.8rem;
+            color: #e2b9c2;
+            font-weight: bold;
+            text-shadow: 1px 1px 0 rgba(0,0,0,0.3);
+        }
+
+        /* ANIMATION STATES (Triggered by JS) */
+        
+        /* 1. Open the top flap */
+        .wrapper.open .flap.top {
+            transform: rotateX(180deg);
+            z-index: 10; /* Move behind letter after opening */
+        }
+
+        /* 2. Fade out the seal */
+        .wrapper.open .seal {
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        /* 3. Slide the letter UP and Enlarge */
+        .wrapper.open .letter {
+            transform: translateY(-50px);
+            height: 400px; /* Expand height */
+            width: 320px;  /* Expand width */
+            left: 0;       /* Center it */
+            top: -100px;   /* Move up */
+            z-index: 200;  /* Bring to very front */
+            box-shadow: 0 20px 50px rgba(0,0,0,0.3);
+            overflow-y: auto; /* Allow scrolling if text is long */
+        }
+
+        /* 4. Show the text */
+        .wrapper.open .letter-content {
+            opacity: 1;
+        }
+
+        /* TEXT STYLING */
+        h1 {
+            font-family: 'Cinzel', serif;
+            color: #8d021f;
+            margin-bottom: 15px;
+            font-size: 1.4rem;
+            border-bottom: 1px solid #d4c391;
+            padding-bottom: 5px;
+        }
+
+        p {
+            margin-bottom: 15px;
+            line-height: 1.6;
+            font-size: 1rem;
+        }
+
+        .signature {
+            font-family: 'Dancing Script', cursive;
+            font-size: 1.5rem;
+            color: #8d021f;
+            margin-top: 10px;
+            text-align: right;
+            width: 100%;
+        }
+
+        .click-hint {
+            position: absolute;
+            bottom: -50px;
+            width: 100%;
+            text-align: center;
+            color: #aaa;
+            font-family: sans-serif;
+            font-size: 0.9rem;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% { opacity: 0.5; }
+            50% { opacity: 1; }
+            100% { opacity: 0.5; }
+        }
+
+        /* Scrollbar styling for the letter */
+        .letter::-webkit-scrollbar {
+            width: 6px;
+        }
+        .letter::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        .letter::-webkit-scrollbar-thumb {
+            background: #d4c391;
+            border-radius: 3px;
+        }
+
+    </style>
+</head>
+<body>
+
+    <div class="wrapper" id="envelopeWrapper">
+        <div class="envelope">
+            
+            <div class="letter">
+                <div class="letter-content">
+                    <h1>To my dearest Lei</h1>
+                    <p>
+                        Hello my love, Happy Valentine’s Day! I’m so sorry this is coming late. I just wanted to say thank you for always being by my side and for choosing me every single day. 
+                    </p>
+                    <p>
+                        Thank you for your patience and for bringing light into my life when it felt gray; I wouldn’t be where I am without you.
+                    </p>
+                    <p>
+                        I also want to apologize for the fights and misunderstandings we’ve had. I promise I am trying my hardest to be the boyfriend you deserve. Thank you for sticking with me.
+                    </p>
+                    <p>
+                        Hope you loved your gifts! Sleep well, baby.
+                    </p>
+                    <p><strong>I lovee youu soo muchh!</strong></p>
+                    <div class="signature">- Wakin</div>
+                </div>
+            </div>
+
+            <div class="flap left"></div>
+            <div class="flap right"></div>
+            <div class="flap bottom"></div>
+            <div class="flap top"></div>
+
+            <div class="seal" onclick="openEnvelope()">
+                <span>W</span>
+            </div>
+        </div>
+        
+        <div class="click-hint">Click the seal to open</div>
+    </div>
+
+    <script>
+        function openEnvelope() {
+            const wrapper = document.getElementById('envelopeWrapper');
+            const hint = document.querySelector('.click-hint');
+            
+            // Add the 'open' class to trigger CSS animations
+            wrapper.classList.add('open');
+            
+            // Hide the hint text
+            if(hint) hint.style.display = 'none';
+        }
+    </script>
+
+</body>
+</html>
